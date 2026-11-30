@@ -1,0 +1,25 @@
+@use "../../styles/variables" as v;
+@use "../../styles/mixins" as m;
+
+.card {
+    @include m.glass-panel;
+    @include m.hover-card;
+
+    overflow: hidden;
+    display: block;
+
+    .picture {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: contain;
+        transition: transform v.$transition;
+    }
+
+    &:hover .picture {
+        transform: scale(1.08);
+    }
+
+    &:focus-visible {
+        outline: 2px solid v.$gold;
+    }
+}
