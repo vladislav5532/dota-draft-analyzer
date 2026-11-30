@@ -1,0 +1,55 @@
+@use "../../styles/variables" as v;
+@use "../../styles/mixins" as m;
+
+.hero {
+    position: relative;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 80% 20%,
+            rgba(v.$accent, 0.2),
+            transparent 55%
+        ),
+        linear-gradient(
+            135deg,
+            v.$background,
+            v.$panel
+        );
+
+    border-bottom: 1px solid v.$border;
+
+    @include m.mobile {
+        text-align: center;
+    }
+}
+
+.gradient {
+    @include m.text-gradient;
+}
+
+.featureCard {
+    @include m.glass-panel;
+    @include m.hover-card;
+}
+
+.emblem {
+    animation: floating 5s ease-in-out infinite;
+}
+
+@keyframes floating {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .emblem {
+        animation: none;
+    }
+}
