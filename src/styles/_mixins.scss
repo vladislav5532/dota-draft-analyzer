@@ -1,0 +1,38 @@
+@use "variables" as v;
+
+@mixin glass-panel {
+    background: rgba(v.$panel, 0.85);
+    border: 1px solid v.$border;
+    backdrop-filter: blur(12px);
+    border-radius: v.$border-radius;
+}
+
+@mixin hover-card {
+    transition:
+        transform v.$transition,
+        border-color v.$transition,
+        box-shadow v.$transition;
+
+    &:hover {
+        transform: translateY(-4px);
+        border-color: v.$accent;
+        box-shadow: 0 8px 25px rgba(v.$accent, 0.15);
+    }
+}
+
+@mixin mobile {
+    @media (max-width: v.$mobile) {
+        @content;
+    }
+}
+
+@mixin text-gradient {
+    background: linear-gradient(
+        135deg,
+        v.$gold,
+        v.$accent
+    );
+
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
