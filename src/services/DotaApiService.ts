@@ -193,11 +193,22 @@ export class DotaApiService {
     }
 
     public static async getPublicMatches(
-        signal?: AbortSignal,
-    ): Promise<PublicMatchDto[]> {
-        return this.request<PublicMatchDto[]>(
-            '/publicMatches',
-            signal,
-        )
+    signal?: AbortSignal,
+    lessThanMatchId?: number,
+): Promise<PublicMatchDto[]> {
+    const query = lessThanMatchId === undefined
+        ? ''
+        : `?less_than_match_id=${lessThanMatchId}`
+
+    const data = await this.request<PublicMatchDto[]>(
+        `/publicMatches${query}`,
+        signal,
+    )
+
+    if (!Array.isArray(data)) {
+        throw new Error('Некорректный ответ OpenDota')
     }
+
+    return data
+}
 }
