@@ -1,14 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Draft } from '../models/Draft'
+import { StorageService } from '../services/StorageService'
 
 import type { Hero } from '../models/Hero'
 import type { TeamSide } from '../types/statistics.types'
 
 export function useDraft() {
     const [draft, setDraft] = useState(
-        () => new Draft(),
+        () => StorageService.restoreDraft(),
     )
+
+    useEffect(() => {
+        StorageService.saveDraft(draft)
+    }, [draft])
 
     function selectHero(
         side: TeamSide,

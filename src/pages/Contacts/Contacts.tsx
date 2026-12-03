@@ -42,7 +42,7 @@ export default function Contacts() {
                             href="https://github.com/"
                             external
                         >
-                            GitHub
+                           https://github.com/vladislav5532/
                         </Link>
                     </div>
 
@@ -52,7 +52,7 @@ export default function Contacts() {
                         </Tooltip>
 
                         <Text variant="muted">
-                            Почта разработчика
+                            vlad_galkin@inbox.ru
                         </Text>
                     </div>
                 </Card>

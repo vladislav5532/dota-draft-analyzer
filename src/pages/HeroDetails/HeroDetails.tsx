@@ -1,5 +1,7 @@
-import { useParams } from 'react-router'
+import { useLoaderData } from 'react-router'
 
+import type { LoaderFunctionArgs } from 'react-router'
+import type { Hero } from '../../models/Hero'
 import Section from '../../components/Section/Section'
 import Title from '../../components/Title/Title'
 import Text from '../../components/Text/Text'
@@ -16,12 +18,16 @@ import {
     formatAttribute,
 } from '../../utils/formatData'
 
-export default function HeroDetails() {
-    const { id } = useParams()
-
-    const hero = DotaApiService.getHeroById(
-        Number(id),
+export async function loader({
+    params,
+}: LoaderFunctionArgs) {
+    return DotaApiService.getHeroDetails(
+        Number(params.id),
     )
+}
+
+export default function HeroDetails() {
+    const hero = useLoaderData() as Hero | null
 
     if (!hero) {
         return (

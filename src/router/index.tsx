@@ -1,25 +1,31 @@
 import { createBrowserRouter } from 'react-router'
 
 import RootLayout from '../components/RootLayout/RootLayout'
-
+import RouteError from '../components/RouteError/RouteError'
 import Home from '../pages/Home/Home'
-import About from '../pages/About/About'
-import Contacts from '../pages/Contacts/Contacts'
-import NotFound from '../pages/NotFound/NotFound'
 
-import Heroes from '../pages/Heroes/Heroes'
-import HeroDetails from '../pages/HeroDetails/HeroDetails'
+function LoadingPage() {
+    return (
+        <div className="flex min-h-screen flex-col items-center justify-center gap-5">
+            <div className="
+                h-12 w-12 animate-spin rounded-full
+                border-4 border-dota-border
+                border-t-dota-red
+            " />
 
-import Items from '../pages/Items/Items'
-import ItemDetails from '../pages/ItemDetails/ItemDetails'
-
-import Statistics from '../pages/Statistics/Statistics'
-import DraftAnalyzer from '../pages/DraftAnalyzer/DraftAnalyzer'
+            <p className="text-dota-muted" role="status">
+                Загрузка страницы...
+            </p>
+        </div>
+    )
+}
 
 const router = createBrowserRouter([
     {
         path: '/',
         element: <RootLayout />,
+        HydrateFallback: LoadingPage,
+        errorElement: <RouteError />,
 
         children: [
             {
@@ -28,39 +34,80 @@ const router = createBrowserRouter([
             },
             {
                 path: 'heroes',
-                element: <Heroes />,
+                lazy: async () => ({
+                    Component: (
+                        await import('../pages/Heroes/Heroes')
+                    ).default,
+                }),
             },
             {
                 path: 'heroes/:id',
-                element: <HeroDetails />,
+                lazy: async () => {
+                    const module = await import(
+                        '../pages/HeroDetails/HeroDetails'
+                    )
+
+                    return {
+                        Component: module.default,
+                        loader: module.loader,
+                    }
+                },
             },
             {
                 path: 'items',
-                element: <Items />,
+                lazy: async () => ({
+                    Component: (
+                        await import('../pages/Items/Items')
+                    ).default,
+                }),
             },
             {
                 path: 'items/:id',
-                element: <ItemDetails />,
+                lazy: async () => ({
+                    Component: (
+                        await import('../pages/ItemDetails/ItemDetails')
+                    ).default,
+                }),
             },
             {
                 path: 'statistics',
-                element: <Statistics />,
+                lazy: async () => ({
+                    Component: (
+                        await import('../pages/Statistics/Statistics')
+                    ).default,
+                }),
             },
             {
                 path: 'draft',
-                element: <DraftAnalyzer />,
+                lazy: async () => ({
+                    Component: (
+                        await import('../pages/DraftAnalyzer/DraftAnalyzer')
+                    ).default,
+                }),
             },
             {
                 path: 'about',
-                element: <About />,
+                lazy: async () => ({
+                    Component: (
+                        await import('../pages/About/About')
+                    ).default,
+                }),
             },
             {
                 path: 'contacts',
-                element: <Contacts />,
+                lazy: async () => ({
+                    Component: (
+                        await import('../pages/Contacts/Contacts')
+                    ).default,
+                }),
             },
             {
                 path: '*',
-                element: <NotFound />,
+                lazy: async () => ({
+                    Component: (
+                        await import('../pages/NotFound/NotFound')
+                    ).default,
+                }),
             },
         ],
     },

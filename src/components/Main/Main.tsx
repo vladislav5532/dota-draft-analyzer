@@ -8,7 +8,11 @@ export default function Main({
     children,
 }: MainProps) {
     return (
-        <main className="flex-1">
+        <main
+            id="main-content"
+            tabIndex={-1}
+            className="min-w-0 flex-1"
+        >
             {children}
         </main>
     )
