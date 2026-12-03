@@ -1,0 +1,44 @@
+@use "../../styles/variables" as v;
+@use "../../styles/mixins" as m;
+
+.card {
+    @include m.glass-panel;
+    @include m.hover-card;
+
+    position: relative;
+    overflow: hidden;
+    display: block;
+
+    .portrait {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        transition: transform v.$transition;
+    }
+
+    &:hover .portrait {
+        transform: scale(1.06);
+    }
+
+    &:focus-visible {
+        outline: 2px solid v.$gold;
+    }
+}
+
+.imageContainer {
+    position: relative;
+    overflow: hidden;
+    background: v.$background;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        background: linear-gradient(
+            transparent 50%,
+            rgba(v.$background, 0.9)
+        );
+    }
+}

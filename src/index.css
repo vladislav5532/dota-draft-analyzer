@@ -1,1 +1,97 @@
 @import "tailwindcss";
+
+@theme {
+    --color-dota-bg: #0b0e13;
+    --color-dota-panel: #151a23;
+    --color-dota-border: #292f3b;
+    --color-dota-red: #c23c32;
+    --color-dota-gold: #d4ad69;
+    --color-dota-text: #e5e7eb;
+    --color-dota-muted: #929baa;
+    --color-radiant: #65b87a;
+    --color-dire: #db5555;
+}
+
+:root {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #e5e7eb;
+    background: #0b0e13;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+}
+
+#root {
+    min-height: 100vh;
+}
+
+button {
+    cursor: pointer;
+}
+
+::selection {
+    background: #c23c32;
+    color: white;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b0e13;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #383e48;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #c23c32;
+}
+:focus-visible {
+    outline: 2px solid var(--color-dota-gold);
+    outline-offset: 3px;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+input,
+select,
+button {
+    font: inherit;
+}
+
+img {
+    max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media (max-width: 640px) {
+    h1 {
+        overflow-wrap: anywhere;
+    }
+}

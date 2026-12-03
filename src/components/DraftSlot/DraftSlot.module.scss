@@ -1,0 +1,68 @@
+@use "../../styles/variables" as v;
+
+.slot {
+    position: relative;
+
+    border: 1px solid v.$border;
+    border-radius: 10px;
+
+    overflow: hidden;
+    background: v.$background;
+
+    transition:
+        border-color v.$transition,
+        transform v.$transition,
+        box-shadow v.$transition;
+
+    &:hover {
+        transform: translateY(-2px);
+    }
+}
+
+.radiant:hover,
+.radiant.active {
+    border-color: v.$radiant;
+    box-shadow: 0 0 20px rgba(v.$radiant, 0.15);
+}
+
+.dire:hover,
+.dire.active {
+    border-color: v.$dire;
+    box-shadow: 0 0 20px rgba(v.$dire, 0.15);
+}
+
+.portrait {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+
+.empty {
+    display: flex;
+    aspect-ratio: 16 / 10;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    color: v.$muted;
+    background: rgba(v.$panel, 0.6);
+}
+
+.remove {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+
+    padding: 5px;
+
+    color: white;
+    background: rgba(0, 0, 0, 0.75);
+
+    border-radius: 5px;
+
+    &:hover {
+        background: v.$dire;
+    }
+}
