@@ -174,6 +174,7 @@ export default function DraftAnalyzer() {
         sample,
         loading,
         error,
+        storageStatus,
         loadMore,
         cancel,
         clearSample,
@@ -410,7 +411,35 @@ export default function DraftAnalyzer() {
                         с 10 совместных или встречных игр.
                     </Text>
                 </div>
+{storageStatus === 'saved' && (
+    <Text
+        variant="success"
+        className="mt-3 text-sm"
+    >
+        Статистика сохранена в браузере.
+    </Text>
+)}
 
+{storageStatus === 'limited' && (
+    <Text
+        variant="gold"
+        className="mt-3 text-sm"
+    >
+        После перезагрузки будут восстановлены
+        последние 10 000 сохранённых матчей.
+    </Text>
+)}
+
+{storageStatus === 'unavailable' && (
+    <Text
+        variant="danger"
+        className="mt-3 text-sm"
+    >
+        Не удалось сохранить статистику.
+        Возможно, хранилище браузера заполнено
+        или недоступно.
+    </Text>
+)}
                 {/* Составы команд */}
 
                 <div className="flex flex-wrap items-center justify-between gap-3">

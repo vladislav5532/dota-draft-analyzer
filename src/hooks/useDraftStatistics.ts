@@ -8,11 +8,19 @@ import {
     DraftSampleService,
 } from '../services/DraftSampleService'
 
+import {
+    StorageService,
+} from '../services/StorageService'
+
+import type {
+    StorageStatus,
+} from '../services/StorageService'
+
 import type {
     DraftSample,
 } from '../services/DraftSampleService'
 
-let cachedSample = DraftSampleService.empty()
+let cachedSample = StorageService.restoreSample()
 
 export function useDraftStatistics() {
     const [sample, setSample] =
@@ -24,6 +32,9 @@ export function useDraftStatistics() {
     const [error, setError] =
         useState<string | null>(null)
 
+    const [storageStatus, setStorageStatus] =
+        useState<StorageStatus | null>(null)
+
     const controllerRef =
         useRef<AbortController | null>(null)
 
@@ -33,6 +44,16 @@ export function useDraftStatistics() {
             controllerRef.current = null
         }
     }, [])
+
+    function updateSample(nextSample: DraftSample) {
+        cachedSample = nextSample
+
+        setSample(nextSample)
+
+        setStorageStatus(
+            StorageService.saveSample(nextSample),
+        )
+    }
 
     async function loadMore() {
         if (
@@ -56,8 +77,7 @@ export function useDraftStatistics() {
                 controller.signal,
                 nextSample => {
                     if (!controller.signal.aborted) {
-                        cachedSample = nextSample
-                        setSample(nextSample)
+                        updateSample(nextSample)
                     }
                 },
             )
@@ -86,9 +106,8 @@ export function useDraftStatistics() {
             return
         }
 
-        cachedSample = DraftSampleService.empty()
+        updateSample(DraftSampleService.empty())
 
-        setSample(cachedSample)
         setError(null)
     }
 
@@ -96,6 +115,7 @@ export function useDraftStatistics() {
         sample,
         loading,
         error,
+        storageStatus,
         loadMore,
         cancel,
         clearSample,

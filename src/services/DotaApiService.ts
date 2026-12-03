@@ -1,8 +1,5 @@
 import heroesJson from '../data/heroes.json'
 import itemsJson from '../data/items.json'
-import abilitiesJson from '../data/abilities.json'
-import heroAbilitiesJson from '../data/hero_abilities.json'
-import heroLoreJson from '../data/hero_lore.json'
 
 import { Hero } from '../models/Hero'
 import { Item } from '../models/Item'
@@ -24,15 +21,6 @@ const HERO_DATA =
 const ITEM_DATA =
     itemsJson as unknown as Record<string, ItemDto>
 
-const ABILITY_DATA =
-    abilitiesJson as unknown as Record<string, AbilityDto>
-
-const HERO_ABILITIES =
-    heroAbilitiesJson as unknown as Record<string, HeroAbilitiesDto>
-
-const HERO_LORE =
-    heroLoreJson as unknown as Record<string, string>
-
 export class DotaApiService {
     private static readonly API_URL =
         'https://api.opendota.com/api'
@@ -41,7 +29,11 @@ export class DotaApiService {
         'https://cdn.cloudflare.steamstatic.com'
 
     private static heroesCache: Hero[] | null = null
+
     private static itemsCache: Item[] | null = null
+
+    private static readonly detailsCache =
+        new Map<number, Hero>()
 
     public static getImageUrl(path?: string): string {
         if (!path) {
@@ -55,57 +47,25 @@ export class DotaApiService {
         return `${this.CDN_URL}/${path.replace(/^\/+/, '')}`
     }
 
-    private static createAbilities(
-        heroName: string,
-    ): Ability[] {
-        const keys = HERO_ABILITIES[heroName]?.abilities ?? []
-
-        return [...new Set(keys)]
-            .filter(key => {
-                return key !== 'generic_hidden'
-                    && !key.startsWith('special_bonus')
-                    && ABILITY_DATA[key]?.dname
-            })
-            .map(key => {
-                const data = ABILITY_DATA[key]!
-
-                return new Ability(
-                    key,
-                    data,
-                    this.getImageUrl(data.img),
-                )
-            })
-    }
-
     public static getHeroes(): Hero[] {
         if (this.heroesCache) {
             return [...this.heroesCache]
         }
 
         this.heroesCache = Object.values(HERO_DATA)
-            .filter(hero => {
-                return hero.id > 0
-                    && Boolean(hero.localized_name)
-            })
-            .map(data => {
-                const shortName = data.name.replace(
-                    'npc_dota_hero_',
-                    '',
-                )
-
-                const lore =
-                    HERO_LORE[shortName]
-                    || HERO_LORE[data.name]
-                    || ''
-
-                return new Hero(
+            .filter(hero =>
+                hero.id > 0
+                && Boolean(hero.localized_name),
+            )
+            .map(data =>
+                new Hero(
                     data,
                     this.getImageUrl(data.img),
                     this.getImageUrl(data.icon),
-                    this.createAbilities(data.name),
-                    lore,
-                )
-            })
+                    [],
+                    '',
+                ),
+            )
             .sort((a, b) =>
                 a.name.localeCompare(b.name),
             )
@@ -121,19 +81,101 @@ export class DotaApiService {
         )
     }
 
+    public static async getHeroDetails(
+        id: number,
+    ): Promise<Hero | null> {
+        const cached = this.detailsCache.get(id)
+
+        if (cached) {
+            return cached
+        }
+
+        const data = Object.values(HERO_DATA)
+            .find(hero => hero.id === id)
+
+        if (!data) {
+            return null
+        }
+
+        const [
+            abilitiesModule,
+            heroAbilitiesModule,
+            heroLoreModule,
+        ] = await Promise.all([
+            import('../data/abilities.json'),
+            import('../data/hero_abilities.json'),
+            import('../data/hero_lore.json'),
+        ])
+
+        const abilityData =
+            abilitiesModule.default as unknown as
+                Record<string, AbilityDto>
+
+        const heroAbilities =
+            heroAbilitiesModule.default as unknown as
+                Record<string, HeroAbilitiesDto>
+
+        const heroLore =
+            heroLoreModule.default as unknown as
+                Record<string, string>
+
+        const shortName = data.name.replace(
+            'npc_dota_hero_',
+            '',
+        )
+
+        const keys = (
+            heroAbilities[data.name]
+            ?? heroAbilities[shortName]
+        )?.abilities ?? []
+
+        const abilities = [...new Set(keys)]
+            .filter(key =>
+                key !== 'generic_hidden'
+                && !key.startsWith('special_bonus')
+                && Boolean(abilityData[key]?.dname),
+            )
+            .map(key => {
+                const ability = abilityData[key]!
+
+                return new Ability(
+                    key,
+                    ability,
+                    this.getImageUrl(ability.img),
+                )
+            })
+
+        const lore =
+            heroLore[shortName]
+            || heroLore[data.name]
+            || ''
+
+        const hero = new Hero(
+            data,
+            this.getImageUrl(data.img),
+            this.getImageUrl(data.icon),
+            abilities,
+            lore,
+        )
+
+        this.detailsCache.set(id, hero)
+
+        return hero
+    }
+
     public static getItems(): Item[] {
         if (this.itemsCache) {
             return [...this.itemsCache]
         }
 
         this.itemsCache = Object.entries(ITEM_DATA)
-            .map(([key, data]) => {
-                return new Item(
+            .map(([key, data]) =>
+                new Item(
                     key,
                     data,
                     this.getImageUrl(data.img),
-                )
-            })
+                ),
+            )
             .sort((a, b) =>
                 a.name.localeCompare(b.name),
             )
@@ -193,22 +235,22 @@ export class DotaApiService {
     }
 
     public static async getPublicMatches(
-    signal?: AbortSignal,
-    lessThanMatchId?: number,
-): Promise<PublicMatchDto[]> {
-    const query = lessThanMatchId === undefined
-        ? ''
-        : `?less_than_match_id=${lessThanMatchId}`
+        signal?: AbortSignal,
+        lessThanMatchId?: number,
+    ): Promise<PublicMatchDto[]> {
+        const query = lessThanMatchId === undefined
+            ? ''
+            : `?less_than_match_id=${lessThanMatchId}`
 
-    const data = await this.request<PublicMatchDto[]>(
-        `/publicMatches${query}`,
-        signal,
-    )
+        const data = await this.request<PublicMatchDto[]>(
+            `/publicMatches${query}`,
+            signal,
+        )
 
-    if (!Array.isArray(data)) {
-        throw new Error('Некорректный ответ OpenDota')
+        if (!Array.isArray(data)) {
+            throw new Error('Некорректный ответ OpenDota')
+        }
+
+        return data
     }
-
-    return data
-}
 }
